@@ -72,6 +72,13 @@ jobs:
           echo "Set fork secret UNIXNU_UNIQUE_CHIP_ID before running full packaging."
           if [ -n "${UNIXNU_UNIQUE_CHIP_ID:-}" ]; then echo "UNIXNU_UNIQUE_CHIP_ID: set"; else echo "UNIXNU_UNIQUE_CHIP_ID: not set"; fi
           ls -la nuwa/
+  - name: Install LLVM toolchain
+          run: |
+    set -euxo pipefail
+    brew install llvm lld nasm acpica || brew install llvm
+    echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+    echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH" || true
+    ls -l "$(brew --prefix llvm)/bin/llvm-lib"
       - name: Validate scripts/package.sh contract
         working-directory: nuwa/UniXNU-nuwa
         env:
