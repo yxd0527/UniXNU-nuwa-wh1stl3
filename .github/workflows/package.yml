@@ -79,7 +79,7 @@ jobs:
           UNIXNU_UEFI: ${{ github.workspace }}/nuwa/uefi-nuwa
         run: |
           set -euxo pipefail
-          brew install llvm lld nasm acpica || brew install llvm
+          brew install llvm lld nasm acpica blacktop/tap/ipsw || brew install llvm
           export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
           bash -n scripts/package.sh
           for f in fetch-sheng-dts.py prepare-sheng-gmu.py prepare-sheng-gpu-smmu.py prepare-sheng-gmu-votes.py build-adreno740-kits.py; do curl -fsSL https://raw.githubusercontent.com/UniXNU/UniXNU-sheng/main/scripts/$f -o scripts/$f; done
