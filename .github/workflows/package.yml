@@ -31,8 +31,10 @@ jobs:
   package:
     name: Package (${{ inputs.os_profile }} / ${{ inputs.build_variant }})
     runs-on: macos-15
+    timeout-minutes: 360
     env:
       UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+      PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout UniXNU-nuwa
         uses: actions/checkout@v4
@@ -45,6 +47,7 @@ jobs:
           repository: UniXNU/UniXNU
           ref: main
           path: UniXNU-upstream
+
       - name: Overlay board-local iOS 18.6.2 OS profile into upstream
         run: |
           set -euo pipefail
@@ -52,32 +55,37 @@ jobs:
           cp -R nuwa/UniXNU-nuwa/profiles/nuwa-ios18/os-profile/. UniXNU-upstream/profiles/os/ios-18.6.2-22G100/
           test -f UniXNU-upstream/profiles/os/ios-18.6.2-22G100/profile.toml
 
-      
-
-      - name: Show instructions for proprietary inputs
+      - name: Show proprietary inputs manifest
         run: |
+          set -euo pipefail
           echo "See nuwa/UniXNU-nuwa/proprietary-files.txt and docs/llm-build-and-flash.md"
+          cat nuwa/UniXNU-nuwa/proprietary-files.txt
           echo "Set fork secret UNIXNU_UNIQUE_CHIP_ID before running full packaging."
+          if [ -n "${UNIXNU_UNIQUE_CHIP_ID:-}" ]; then echo "UNIXNU_UNIQUE_CHIP_ID: set"; else echo "UNIXNU_UNIQUE_CHIP_ID: NOT set"; fi
 
       - name: Validate scripts/package.sh contract
         working-directory: nuwa/UniXNU-nuwa
+        env:
+          UNIXNU: ${{ github.workspace }}/UniXNU-upstream/unixnu
         run: |
-          chmod +x scripts/package.sh
+          set -euxo pipefail
+          bash -n scripts/package.sh
           if [ "${{ inputs.check_only }}" = "true" ]; then
-            bash -n scripts/package.sh
-            python3 ../../UniXNU-upstream/scripts/porting-record.py check --device .
+            bash -x scripts/package.sh --check --os "${{ inputs.os_profile }}" 2>&1 | tee package.log
           else
-            scripts/package.sh --os "${{ inputs.os_profile }}" --no-deps
+            # Do NOT pass --no-deps: the deps step must prepare the
+            # Mu-Silicium/UEFI checkout and other inputs, otherwise the
+            # build step exits silently (run 53093413436).
+            bash -x scripts/package.sh --os "${{ inputs.os_profile }}" 2>&1 | tee package.log
           fi
 
-      - name: Upload package artifacts (short retention)
-        if: ${{ inputs.check_only == false && success() }}
+      - name: Upload package artifacts and log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nuwa-${{ inputs.os_profile }}-${{ inputs.build_variant }}
-          retention-days: 3
-          if-no-files-found: warn
+          name: nuwa-package-${{ inputs.os_profile }}-${{ inputs.build_variant }}
           path: |
-            nuwa/UniXNU-nuwa/.cache/vendor_boot*.img
-            nuwa/UniXNU-nuwa/.cache/package.manifest.json
-      
+            nuwa/UniXNU-nuwa/package.log
+            nuwa/UniXNU-nuwa/out/**
+            nuwa/UniXNU-nuwa/dist/**
+          if-no-files-found: ignore
