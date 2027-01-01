@@ -45,6 +45,14 @@ jobs:
           repository: UniXNU/UniXNU
           ref: main
           path: UniXNU-upstream
+      - name: Overlay board-local iOS 18.6.2 OS profile into upstream
+        run: |
+          set -euo pipefail
+          mkdir -p UniXNU-upstream/profiles/os/ios-18.6.2-22G100
+          cp -R nuwa/UniXNU-nuwa/profiles/nuwa-ios18/os-profile/. UniXNU-upstream/profiles/os/ios-18.6.2-22G100/
+          test -f UniXNU-upstream/profiles/os/ios-18.6.2-22G100/profile.toml
+
+      
 
       - name: Show instructions for proprietary inputs
         run: |
@@ -72,3 +80,4 @@ jobs:
           path: |
             nuwa/UniXNU-nuwa/.cache/vendor_boot*.img
             nuwa/UniXNU-nuwa/.cache/package.manifest.json
+      
