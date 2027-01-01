@@ -81,7 +81,7 @@ jobs:
           set -euxo pipefail
           brew install llvm lld nasm acpica blacktop/tap/ipsw || brew install llvm
           export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
-          bash -n scripts/package.sh
+          bash -n scripts/package.sh; sed -i '' "s/def build_plugin(target, env, build_dir):/def build_plugin(target, env, build_dir): target = 'ios' if target == 'ios18' else target/" ../../UniXNU-upstream/scripts/build-boot-runtime.py; grep -n "def build_plugin" ../../UniXNU-upstream/scripts/build-boot-runtime.py
           for f in fetch-sheng-dts.py prepare-sheng-gmu.py prepare-sheng-gpu-smmu.py prepare-sheng-gmu-votes.py build-adreno740-kits.py; do curl -fsSL https://raw.githubusercontent.com/UniXNU/UniXNU-sheng/main/scripts/$f -o scripts/$f; done
           if [ "${{ inputs.check_only }}" = "true" ]; then
             bash -x scripts/package.sh --check --os "${{ inputs.os_profile }}" 2>&1 | tee package.log
