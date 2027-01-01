@@ -86,7 +86,7 @@ jobs:
           if [ "${{ inputs.check_only }}" = "true" ]; then
             bash -x scripts/package.sh --check --os "${{ inputs.os_profile }}" 2>&1 | tee package.log
           else
-            bash -x scripts/package.sh --os "${{ inputs.os_profile }}" 2>&1 | tee package.log
+            bash -x scripts/package.sh --os "${{ inputs.os_profile }}" --init-data 2>&1 | tee package.log
           fi
       - name: Upload package artifacts and log
         if: always()
