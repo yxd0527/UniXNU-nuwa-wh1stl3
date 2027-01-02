@@ -79,7 +79,7 @@ jobs:
           UNIXNU_UEFI: ${{ github.workspace }}/nuwa/uefi-nuwa
         run: |
           set -euxo pipefail
-          curl -fsSL -o /tmp/llvm.tar.xz https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-macOS-X64.tar.xz && mkdir -p /tmp/llvm && tar -xJf /tmp/llvm.tar.xz -C /tmp/llvm --strip-components=1 && brew install nasm acpica blacktop/tap/ipsw || brew install llvm
+          curl -fsSL -o /tmp/llvm.tar.xz https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-macOS-X64.tar.xz; mkdir -p /tmp/llvm; tar -xJf /tmp/llvm.tar.xz -C /tmp/llvm --strip-components=1; brew install nasm acpica blacktop/tap/ipsw && mkdir -p /tmp/llvm && tar -xJf /tmp/llvm.tar.xz -C /tmp/llvm --strip-components=1 && brew install nasm acpica blacktop/tap/ipsw || brew install llvm
           export PATH="/tmp/llvm/bin:$PATH"; clang --version; ld.lld --version || true
           bash -n scripts/package.sh; sed -i '' "s/pagesize = resolve_pagesize/request['target'] = 'ios' if str(request.get('target','')).startswith('ios') else request.get('target'); pagesize = resolve_pagesize/" ../../UniXNU-upstream/scripts/build-boot-runtime.py; grep -n "def build_plugin" ../../UniXNU-upstream/scripts/build-boot-runtime.py
           for f in fetch-sheng-dts.py prepare-sheng-gmu.py prepare-sheng-gpu-smmu.py prepare-sheng-gmu-votes.py build-adreno740-kits.py; do curl -fsSL https://raw.githubusercontent.com/UniXNU/UniXNU-sheng/main/scripts/$f -o scripts/$f; done
