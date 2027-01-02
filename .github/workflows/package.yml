@@ -30,7 +30,7 @@ permissions:
 jobs:
   package:
     name: Package (${{ inputs.os_profile }} / ${{ inputs.build_variant }})
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 360
     env:
       UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
