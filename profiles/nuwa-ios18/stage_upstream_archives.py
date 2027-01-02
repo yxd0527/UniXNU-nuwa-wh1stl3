@@ -56,8 +56,7 @@ def main() -> int:
     )
     sync_private_copy(UPSTREAM_ROOT / 'drivers/Adreno740', ctx.tree / 'drivers/Adreno740')
     am_link = ctx.tree / 'drivers/AdrenoMetal'
-    if not am_link.exists() and not am_link.is_symlink():
-        am_link.symlink_to(UPSTREAM_ROOT / 'drivers/AdrenoMetal')
+    sync_private_copy(UPSTREAM_ROOT / 'drivers/AdrenoMetal', am_link)
     apply_patch_in_private_dir(
         ctx.tree / 'drivers/Adreno740',
         BOARD_ROOT / 'patches/components/Adreno740-nuwa-ubwc-mode.patch',
